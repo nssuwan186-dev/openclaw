@@ -294,5 +294,15 @@ describe("infra runtime", () => {
       expect(out.ipv4).toEqual(["100.123.224.76"]);
       expect(out.ipv6).toEqual(["fd7a:115c:a1e0::8801:e04c"]);
     });
+
+    it("handles os.networkInterfaces() throwing gracefully", () => {
+      vi.spyOn(os, "networkInterfaces").mockImplementation(() => {
+        throw new Error("Unknown system error 13");
+      });
+
+      const out = listTailnetAddresses();
+      expect(out.ipv4).toEqual([]);
+      expect(out.ipv6).toEqual([]);
+    });
   });
 });
